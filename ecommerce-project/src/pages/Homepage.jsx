@@ -5,24 +5,24 @@ import { useEffect, useState } from 'react';
 import './homepage.css';
 
 
-export function HomePage() {
+export function HomePage({ cart }) {
 
-
+    
     const [products, setProducts] = useState([]);
+
     useEffect(() => {
-        axios.get('http://localhost:3000/api/products')
+        axios.get('/api/products')
             .then((response) => {
                 setProducts(response.data);
             });
     }, []);
-
 
     return (
         <>
 
             <title>Home Page</title>
 
-            <Header />
+            <Header cart={cart} />
 
             <div className="home-page">
                 <div className="products-grid">
