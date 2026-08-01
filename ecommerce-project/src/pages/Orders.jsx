@@ -1,13 +1,26 @@
 import { Header } from "../component/Header";
 import "./Orders.css";
 import { Link } from "react-router";
+import { useState, useEffect } from "react";
+import axios from "axios";
 
-export function Orders() {
+export function Orders({cart}) {
+
+    const [orders, setOrders] = useState([]);
+
+    useEffect(() => {
+        axios.get('/api/orders?expand=products')
+        .then((response) => {
+            setOrders(response.data);
+        });
+    }, []);
+
+
     return(
         <>
             <title>Orders</title>
 
-            <Header />
+            <Header cart={cart} />
 
             <div className="orders-page">
                 <div className="page-title">Your Orders</div>
