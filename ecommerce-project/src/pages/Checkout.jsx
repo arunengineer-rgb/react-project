@@ -1,8 +1,22 @@
 import './checkout-header.css';
 import './Checkout.css';
+import { useState,useEffect } from 'react';
 import { Link } from 'react-router';
+import dayjs from 'dayjs';
+import axios from 'axios';
 
-export function CheckOut({cart}) {
+export function CheckOut({cart}) { 
+
+    const [deliveryOptions,setDeliveryOptions]=useState([])
+
+    useEffect(()=>{
+        axios.get('/api/delivery-options?expand=estimatedDeliveryTime')
+        .then((response)=>{
+            setDeliveryOptions(response.data);
+        });
+    },[]);
+
+
   return (
     <>
         <title>Checkout</title>
@@ -32,82 +46,73 @@ export function CheckOut({cart}) {
 
             <div className="checkout-grid">
                 <div className="order-summary">
-                    {cart.map(cart => (
-                      <div key={cart.product.id} className="cart-item-container">
-                          <div className="delivery-date">
-                              Delivery date: Tuesday, June 21
-                          </div>
-                          <div className="cart-item-details-grid">
-                              <img className="product-image"
-                                  src={cart.product.image} />
+                    {deliveryOptions.length > 0 && cart.map(cart => {
 
-                              <div className="cart-item-details">
-                                  <div className="product-name">
-                                      {cart.product.name}
-                                  </div>
-                                  <div className="product-price">
-                                      ${(cart.product.priceCents / 100).toFixed(2)}
-                                  </div>
-                                  <div className="product-quantity">
-                                      <span>
-                                          Quantity: <span className="quantity-label">{cart.product.quantity}</span>
-                                      </span>
-                                      <span className="update-quantity-link link-primary">
-                                          Update
-                                      </span>
-                                      <span className="delete-quantity-link link-primary">
-                                          Delete
-                                      </span>
-                                  </div>
-                              </div>
+                        let selectedDeliveryOption = deliveryOptions.find((deliveryOption) => {
+                            return deliveryOption.id === cart.deliveryOptionId;
+                        })
+                        
+                        return (
+                            <div key={cart.productId} className="cart-item-container">
+                                <div className="delivery-date">
+                                    Delivery date: {dayjs(selectedDeliveryOption.estimatedDeliveryTimeMs).format('dddd, MMMM D')}
+                                </div>
+                                <div className="cart-item-details-grid">
+                                    <img className="product-image"
+                                        src={cart.product.image} />
 
-                              <div className="delivery-options">
-                                  <div className="delivery-options-title">
-                                      Choose a delivery option:
-                                  </div>
-                                  <div className="delivery-option">
-                                      <input type="radio" checked
-                                          className="delivery-option-input"
-                                          name="delivery-option-1" />
-                                      <div>
-                                          <div className="delivery-option-date">
-                                              Tuesday, June 21
-                                          </div>
-                                          <div className="delivery-option-price">
-                                              FREE Shipping
-                                          </div>
-                                      </div>
-                                  </div>
-                                  <div className="delivery-option">
-                                      <input type="radio"
-                                          className="delivery-option-input"
-                                          name="delivery-option-1" />
-                                      <div>
-                                          <div className="delivery-option-date">
-                                              Wednesday, June 15
-                                          </div>
-                                          <div className="delivery-option-price">
-                                              $4.99 - Shipping
-                                          </div>
-                                      </div>
-                                  </div>
-                                  <div className="delivery-option">
-                                      <input type="radio"
-                                          className="delivery-option-input"
-                                          name="delivery-option-1" />
-                                      <div>
-                                          <div className="delivery-option-date">
-                                              Monday, June 13
-                                          </div>
-                                          <div className="delivery-option-price">
-                                              $9.99 - Shipping
-                                          </div>
-                                      </div>
-                                  </div>
-                              </div>
-                          </div>
-                      </div>
-                      ))}
+                                    <div className="cart-item-details">
+                                        <div className="product-name">
+                                            {cart.product.name}
+                                        </div>
+                                        <div className="product-price">
+                                            ${(cart.product.priceCents / 100).toFixed(2)}
+                                        </div>
+                                        <div className="product-quantity">
+                                            <span>
+                                                Quantity: <span className="quantity-label">{cart.product.quantity}</span>
+                                            </span>
+                                            <span className="update-quantity-link link-primary">
+                                                Update
+                                            </span>
+                                            <span className="delete-quantity-link link-primary">
+                                                Delete
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="delivery-options">
+                                        <div className="delivery-options-title">
+                                            Choose a delivery option:
+                                        </div>
+                                        {deliveryOptions.map((deliveryOption) => {
+
+                                            let priceString = 'FREE SHIPPING';
+                                            if (deliveryOption.priceCents > 0) {
+                                                priceString = `$${(deliveryOption.priceCents / 100).toFixed(2)}-Shipping`;
+                                            }
+
+                                            return (
+                                                <div key={deliveryOption.id} className="delivery-option">
+                                                    <input type="radio" checked={cart.deliveryOptionId === deliveryOption.id}
+                                                        className="delivery-option-input"
+                                                        name={`delivery-option-${cart.productId}`} />
+                                                    <div>
+                                                        <div className="delivery-option-date">
+                                                            {dayjs(deliveryOption.estimatedDeliveryTimeMs).format('dddd, MMMM D')}
+                                                        </div>
+                                                        <div className="delivery-option-price">
+                                                            {priceString}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <div className="payment-summary">
