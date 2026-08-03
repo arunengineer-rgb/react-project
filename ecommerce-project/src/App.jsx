@@ -2,10 +2,10 @@ import { Route, Routes } from 'react-router';
 import './App.css'
 import axios from 'axios';
 import { useEffect, useState } from 'react';
-import {HomePage} from './pages/Homepage';
-import {CheckOut} from './pages/Checkout';
-import {Orders} from './pages/Orders';
-import {Tracking} from './pages/Tracking';
+import {HomePage} from './pages/home/Homepage';
+import {CheckOut} from './pages/checkout/Checkout';
+import {Orders} from './pages/orders/Orders';
+import {Tracking} from './pages/tracking/Tracking';
 
 
 function App() {
@@ -26,7 +26,7 @@ function App() {
         <Route index element={<HomePage cart={cart}  />} />
         <Route path="/checkout/" element={<CheckOut cart={cart} />} />
         <Route path="/orders/" element={<Orders cart={cart} />} />
-        <Route path="/tracking/" element={<Tracking />} />
+        <Route path="/tracking/" element={<Tracking cart={cart} />} />
       </Routes>
     </>
   )
