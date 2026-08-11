@@ -1,4 +1,14 @@
-export function ProductsGrid({ products }) {
+import axios from 'axios';
+import { useState } from 'react';
+
+
+
+export function ProductsGrid({products,fetchCart}) {
+
+    const [selectedQuantities, setSelectedQuantities] = useState(1);
+
+    
+
     return (
         <div className="products-grid">
             {products.map(product => (
@@ -24,7 +34,9 @@ export function ProductsGrid({ products }) {
                         ${(product.priceCents / 100).toFixed(2)}
                     </div>
 
-                    <div className="product-quantity-container">
+                    <div onChange={(event)=>{
+                        setSelectedQuantities(Number(event.target.value))
+                    }} className="product-quantity-container">
                         <select>
                             <option value="1">1</option>
                             <option value="2">2</option>
@@ -46,7 +58,13 @@ export function ProductsGrid({ products }) {
                         Added
                     </div>
 
-                    <button className="add-to-cart-button button-primary">
+                    <button onClick={async() => {
+                        await axios.post('/api/cart-items', {
+                            productId: product.id,
+                            quantity: selectedQuantities
+                        });
+                        fetchCart();
+                    }} className="add-to-cart-button button-primary">
                         Add to Cart
                     </button>
                 </div>

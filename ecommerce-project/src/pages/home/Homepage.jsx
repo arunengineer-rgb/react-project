@@ -6,16 +6,20 @@ import { useEffect, useState } from 'react';
 import './homepage.css';
 
 
-export function HomePage({ cart }) {
+export function HomePage({ cart,fetchCart }) {
 
 
     const [products, setProducts] = useState([]);
 
-    useEffect(() => {
+    function fetchProducts() {
         axios.get('/api/products')
             .then((response) => {
                 setProducts(response.data);
             });
+    }
+
+    useEffect(() => {
+        fetchProducts();
     }, []);
 
     return (
@@ -26,7 +30,7 @@ export function HomePage({ cart }) {
             <Header cart={cart} />
 
             <div className="home-page">
-                <ProductsGrid products={products} />
+                <ProductsGrid products={products} fetchCart={fetchCart} />
             </div>
         </>
     );
