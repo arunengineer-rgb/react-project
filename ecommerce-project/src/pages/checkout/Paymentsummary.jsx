@@ -1,4 +1,15 @@
-export function PaymentSummary({ paymentSummary }) {
+import { useNavigate } from "react-router";
+import axios from "axios";
+            
+export function PaymentSummary({ fetchthedata,paymentSummary }) {
+    const navigate = useNavigate();
+
+    const redirectToOrders = async() => {
+        await axios.post('/api/orders');
+        await fetchthedata();
+        navigate('/orders');
+    }
+    
     return (
         <div className="payment-summary">
             <div className="payment-summary-title">
@@ -30,7 +41,7 @@ export function PaymentSummary({ paymentSummary }) {
                 <div className="payment-summary-money">${(paymentSummary?.totalCostCents / 100).toFixed(2) || '0.00'}</div>
             </div>
 
-            <button className="place-order-button button-primary">
+            <button onClick={redirectToOrders} className="place-order-button button-primary">
                 Place your order
             </button>
         </div>
