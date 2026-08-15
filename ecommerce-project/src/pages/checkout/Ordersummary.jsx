@@ -1,7 +1,9 @@
 import dayjs from "dayjs";
 import axios from "axios";
+import { DeliveryOptions } from './DeliveryOptions';
 
 export function OrderSummary({ fetchthedata, deliveryOptions, cart, fetchCart }) {
+
 
     async function deleteItem(productId) {
         await axios.delete(`/api/cart-items/${productId}`)
@@ -45,35 +47,7 @@ export function OrderSummary({ fetchthedata, deliveryOptions, cart, fetchCart })
                                     </span>
                                 </div>      
                             </div>
-
-                            <div className="delivery-options">
-                                <div className="delivery-options-title">
-                                    Choose a delivery option:
-                                </div>
-                                {deliveryOptions.map((deliveryOption) => {
-
-                                    let priceString = 'FREE SHIPPING';
-                                    if (deliveryOption.priceCents > 0) {
-                                        priceString = `$${(deliveryOption.priceCents / 100).toFixed(2)}-Shipping`;
-                                    }
-
-                                    return (
-                                        <div key={deliveryOption.id} className="delivery-option">
-                                            <input type="radio" checked={cart.deliveryOptionId === deliveryOption.id}
-                                                className="delivery-option-input"
-                                                name={`delivery-option-${cart.productId}`} />
-                                            <div>
-                                                <div className="delivery-option-date">
-                                                    {dayjs(deliveryOption.estimatedDeliveryTimeMs).format('dddd, MMMM D')}
-                                                </div>
-                                                <div className="delivery-option-price">
-                                                    {priceString}
-                                                </div>
-                                            </div>
-                                        </div>
-                                    );
-                                })}
-                            </div>
+                            <DeliveryOptions cart={cart} fetchCart={fetchCart} fetchthedata={fetchthedata} deliveryOptions={deliveryOptions} />
                         </div>
                     </div>
                 );

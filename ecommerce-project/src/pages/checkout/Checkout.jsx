@@ -7,7 +7,8 @@ import axios from 'axios';
 import { OrderSummary } from './Ordersummary';
 import { PaymentSummary } from './PaymentSummary';
 
-export function CheckOut({cart,fetchCart,fetchPaymentSummary}) { 
+
+export function CheckOut({cart,fetchCart}) { 
 
     const [deliveryOptions,setDeliveryOptions]=useState([])
     const [paymentSummary,setPaymentSummary]=useState(null)
@@ -47,7 +48,6 @@ export function CheckOut({cart,fetchCart,fetchPaymentSummary}) {
             <div className="page-title">Review your order</div>
 
             <div className="checkout-grid">
-                {console.log(fetchPaymentSummary,paymentSummary)}
                 <OrderSummary fetchthedata={fetchthedata} fetchCart={fetchCart} deliveryOptions={deliveryOptions} cart={cart} />
                 <PaymentSummary paymentSummary={paymentSummary} />
             </div>
